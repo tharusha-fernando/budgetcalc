@@ -29,6 +29,10 @@ class ProjectInfolist
                         IconEntry::make('is_active')
                             ->label('Active')
                             ->boolean(),
+                        TextEntry::make('public_share')
+                            ->label('Public link')
+                            ->state('Time-limited — use Get public link')
+                            ->helperText('Create an expiring share URL from the Get public link button above.'),
                         TextEntry::make('notes')
                             ->placeholder('—')
                             ->columnSpanFull(),

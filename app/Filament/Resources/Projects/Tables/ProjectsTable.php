@@ -3,13 +3,18 @@
 namespace App\Filament\Resources\Projects\Tables;
 
 use App\Models\Project;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 
 class ProjectsTable
 {
@@ -63,6 +68,37 @@ class ProjectsTable
             ])
             ->defaultSort('name')
             ->recordActions([
+                Action::make('getPublicLink')
+                    ->label('Public link')
+                    ->icon(Heroicon::OutlinedLink)
+                    ->modalHeading('Get time-limited public link')
+                    ->modalSubmitActionLabel('Create link')
+                    ->schema([
+                        Select::make('expires_in_days')
+                            ->label('Link expires after')
+                            ->options(Project::PUBLIC_LINK_EXPIRY_OPTIONS)
+                            ->default((string) Project::DEFAULT_PUBLIC_LINK_DAYS)
+                            ->required()
+                            ->native(false),
+                    ])
+                    ->action(function (Project $record, array $data): void {
+                        $days = (int) $data['expires_in_days'];
+                        $url = $record->temporaryPublicUrl($days);
+                        $expiresLabel = Project::PUBLIC_LINK_EXPIRY_OPTIONS[$days] ?? "{$days} days";
+
+                        Notification::make()
+                            ->title('Public link ready')
+                            ->body(new HtmlString(
+                                '<div class="space-y-2 text-sm">'
+                                .'<div>Expires in <strong>'.e($expiresLabel).'</strong>.</div>'
+                                .'<div class="break-all font-mono text-xs">'.e($url).'</div>'
+                                .'<div><a href="'.e($url).'" target="_blank" rel="noopener" class="underline">Open link</a></div>'
+                                .'</div>',
+                            ))
+                            ->success()
+                            ->persistent()
+                            ->send();
+                    }),
                 ViewAction::make(),
                 EditAction::make(),
             ])

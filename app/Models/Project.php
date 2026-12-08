@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use Database\Factories\ProjectFactory;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'name',
@@ -24,6 +27,27 @@ class Project extends Model
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
 
+    public const DEFAULT_PUBLIC_LINK_DAYS = 7;
+
+    /**
+     * @var array<int, string>
+     */
+    public const PUBLIC_LINK_EXPIRY_OPTIONS = [
+        1 => '1 day',
+        3 => '3 days',
+        7 => '7 days',
+        30 => '30 days',
+    ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Project $project): void {
+            if (blank($project->public_token)) {
+                $project->public_token = static::generatePublicToken();
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -32,6 +56,58 @@ class Project extends Model
             'cash_to_load' => 'decimal:2',
             'is_active' => 'boolean',
         ];
+    }
+
+    public static function generatePublicToken(): string
+    {
+        return Str::lower(Str::random(40));
+    }
+
+    public function ensurePublicToken(): string
+    {
+        if (filled($this->public_token)) {
+            return $this->public_token;
+        }
+
+        $this->forceFill([
+            'public_token' => static::generatePublicToken(),
+        ])->saveQuietly();
+
+        return $this->public_token;
+    }
+
+    /**
+     * Time-limited signed public share URL. Expires after the given days or timestamp.
+     */
+    public function temporaryPublicUrl(DateTimeInterface|int|null $expiresAt = null): string
+    {
+        $this->ensurePublicToken();
+
+        if (is_int($expiresAt)) {
+            $expiresAt = now()->addDays($expiresAt);
+        }
+
+        $expiresAt ??= now()->addDays(self::DEFAULT_PUBLIC_LINK_DAYS);
+
+        return URL::temporarySignedRoute(
+            'projects.public',
+            $expiresAt,
+            ['project' => $this->public_token],
+        );
+    }
+
+    public function publicUrl(int $days = self::DEFAULT_PUBLIC_LINK_DAYS): string
+    {
+        return $this->temporaryPublicUrl($days);
+    }
+
+    public function refreshPublicToken(): string
+    {
+        $this->forceFill([
+            'public_token' => static::generatePublicToken(),
+        ])->saveQuietly();
+
+        return $this->public_token;
     }
 
     public function bills(): HasMany

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Projects\RelationManagers;
 
 use App\Filament\Forms\Components\BillAttachmentsUpload;
+use App\Filament\Forms\Components\BillStatedTotalInput;
 use App\Filament\Resources\Bills\BillResource;
 use App\Models\Bill;
 use App\Models\Project;
@@ -17,8 +18,11 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class BillsRelationManager extends RelationManager
@@ -52,10 +56,7 @@ class BillsRelationManager extends RelationManager
                 DatePicker::make('bill_date')
                     ->required()
                     ->default(now()),
-                TextInput::make('stated_total')
-                    ->label('Printed bill total')
-                    ->numeric()
-                    ->prefix('₹'),
+                BillStatedTotalInput::make(),
                 Textarea::make('notes')
                     ->rows(2)
                     ->columnSpanFull(),
@@ -79,9 +80,17 @@ class BillsRelationManager extends RelationManager
                     ->date()
                     ->sortable(),
                 TextColumn::make('stated_total')
-                    ->label('Printed total')
+                    ->label('Bill total')
                     ->money('INR')
-                    ->placeholder('—'),
+                    ->state(fn (Bill $record): float => $record->effectiveTotal())
+                    ->description(fn (Bill $record): ?string => $record->hasStatedTotalMismatch()
+                        ? 'Printed ≠ items ₹'.number_format($record->grossTotal(), 2)
+                        : ($record->stated_total === null && $record->grossTotal() > 0 ? 'From items' : null))
+                    ->color(fn (Bill $record): ?string => $record->hasStatedTotalMismatch() ? 'danger' : null)
+                    ->icon(fn (Bill $record): ?Heroicon => $record->hasStatedTotalMismatch()
+                        ? Heroicon::ExclamationTriangle
+                        : null)
+                    ->iconColor('danger'),
                 TextColumn::make('items_count')
                     ->counts('items')
                     ->label('Items'),
@@ -95,6 +104,18 @@ class BillsRelationManager extends RelationManager
                     ->state(fn (Bill $record): float => $record->chargeableTotal()),
             ])
             ->defaultSort('bill_date', 'desc')
+            ->filters([
+                TernaryFilter::make('attachments')
+                    ->label('Attachments')
+                    ->placeholder('All bills')
+                    ->trueLabel('Has attachment')
+                    ->falseLabel('No attachment')
+                    ->queries(
+                        true: fn (Builder $query): Builder => $query->withAttachments(),
+                        false: fn (Builder $query): Builder => $query->withoutAttachments(),
+                        blank: fn (Builder $query): Builder => $query,
+                    ),
+            ])
             ->headerActions([
                 CreateAction::make()
                     ->label('Add bill'),

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Bills\Schemas;
 
 use App\Filament\Forms\Components\BillAttachmentsUpload;
+use App\Filament\Forms\Components\BillStatedTotalInput;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -39,11 +40,7 @@ class BillForm
                         DatePicker::make('bill_date')
                             ->required()
                             ->default(now()),
-                        TextInput::make('stated_total')
-                            ->label('Printed bill total')
-                            ->helperText('Optional. What the paper bill says, for cross-checking.')
-                            ->numeric()
-                            ->prefix('₹'),
+                        BillStatedTotalInput::make(),
                         Textarea::make('notes')
                             ->rows(3)
                             ->columnSpanFull(),

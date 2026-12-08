@@ -8,6 +8,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\RefundedBy;
 use App\Filament\Forms\Components\AttachmentsUpload;
 use App\Filament\Forms\Components\BillAttachmentsUpload;
+use App\Filament\Forms\Components\BillStatedTotalInput;
 use App\Filament\Resources\Bills\BillResource;
 use App\Filament\Resources\Projects\ProjectResource;
 use App\Models\Bill;
@@ -69,10 +70,7 @@ class ExpenseReport extends Page
                     DatePicker::make('bill_date')
                         ->required()
                         ->default(now()),
-                    TextInput::make('stated_total')
-                        ->label('Printed bill total')
-                        ->numeric()
-                        ->prefix('₹'),
+                    BillStatedTotalInput::make(),
                     Textarea::make('notes')
                         ->rows(2),
                     BillAttachmentsUpload::make(),

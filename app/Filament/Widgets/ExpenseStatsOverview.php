@@ -4,8 +4,10 @@ namespace App\Filament\Widgets;
 
 use App\Enums\BillItemStatus;
 use App\Enums\RefundedBy;
+use App\Models\Bill;
 use App\Models\BillItem;
 use App\Models\Project;
+use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -25,8 +27,9 @@ class ExpenseStatsOverview extends StatsOverviewWidget
                 ->where('refunded_by', RefundedBy::RestorationGuy),
         );
         $activeProjects = Project::query()->where('is_active', true)->count();
+        $mismatchedBills = Bill::query()->statedTotalMismatched()->count();
 
-        return [
+        $stats = [
             Stat::make('Charge restoration guy', '₹'.number_format($chargeable, 2))
                 ->description('Items still claimed from the guy')
                 ->color('success'),
@@ -40,5 +43,17 @@ class ExpenseStatsOverview extends StatsOverviewWidget
                 ->description('Not claimed from the restoration guy')
                 ->color('gray'),
         ];
+
+        if ($mismatchedBills > 0) {
+            array_unshift(
+                $stats,
+                Stat::make('Bills not matching', (string) $mismatchedBills)
+                    ->description('Printed total ≠ items sum — see list below')
+                    ->descriptionIcon(Heroicon::ExclamationTriangle)
+                    ->color('danger'),
+            );
+        }
+
+        return $stats;
     }
 }
