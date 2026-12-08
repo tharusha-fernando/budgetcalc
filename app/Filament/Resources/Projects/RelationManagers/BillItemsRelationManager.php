@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Projects\RelationManagers;
 use App\Enums\BillItemCategory;
 use App\Enums\BillItemStatus;
 use App\Enums\RefundedBy;
+use App\Filament\Forms\Components\AttachmentsUpload;
 use App\Filament\Resources\Bills\BillResource;
 use App\Models\Bill;
 use App\Models\BillItem;
@@ -80,6 +81,8 @@ class BillItemsRelationManager extends RelationManager
                 Textarea::make('notes')
                     ->rows(2)
                     ->columnSpanFull(),
+                AttachmentsUpload::make(directory: 'bill-items/attachments')
+                    ->helperText('Receipt photos for this item. On phone: browse → Take Photo or gallery. Multiple OK.'),
             ]);
     }
 
@@ -135,6 +138,11 @@ class BillItemsRelationManager extends RelationManager
                     ->label('Refunded by')
                     ->badge()
                     ->placeholder('—')
+                    ->toggleable(),
+                TextColumn::make('attachments_count')
+                    ->label('Files')
+                    ->state(fn (BillItem $record): int => count($record->attachments ?? []))
+                    ->alignEnd()
                     ->toggleable(),
             ])
             ->defaultSort('id', 'desc')

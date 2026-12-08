@@ -3,6 +3,7 @@
 Multiple file uploads are supported on:
 
 - **Bills** (bill photos / scans / PDFs)
+- **Bill items** (per-line receipt photos — gallery or phone camera when editing an item)
 - **Payments to guy** (payment proof)
 
 Shared components:
@@ -17,6 +18,7 @@ Bill-specific wrappers still exist (`BillAttachmentsUpload` / `BillAttachmentsEn
 | Context | Disk | Directory |
 | --- | --- | --- |
 | Bills | `public` | `bills/attachments` |
+| Bill items | `public` | `bill-items/attachments` |
 | Payments to guy | `public` | `payments/attachments` |
 
 Paths are stored as a JSON array on the model (`attachments` cast to `array`).

@@ -28,6 +28,7 @@ class BillItemFactory extends Factory
             'unit_price' => fake()->randomFloat(2, 50, 5000),
             'status' => BillItemStatus::Active,
             'notes' => fake()->optional()->sentence(),
+            'attachments' => [],
         ];
     }
 

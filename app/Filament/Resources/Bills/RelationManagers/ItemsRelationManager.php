@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Bills\RelationManagers;
 use App\Enums\BillItemCategory;
 use App\Enums\BillItemStatus;
 use App\Enums\RefundedBy;
+use App\Filament\Forms\Components\AttachmentsUpload;
 use App\Models\BillItem;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -27,6 +28,11 @@ class ItemsRelationManager extends RelationManager
     protected static string $relationship = 'items';
 
     protected static ?string $title = 'Bill items';
+
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
 
     public function form(Schema $schema): Schema
     {
@@ -54,6 +60,8 @@ class ItemsRelationManager extends RelationManager
                 Textarea::make('notes')
                     ->rows(2)
                     ->columnSpanFull(),
+                AttachmentsUpload::make(directory: 'bill-items/attachments')
+                    ->helperText('Receipt photos for this item. On phone: browse → Take Photo or gallery. Multiple OK.'),
             ]);
     }
 
@@ -77,6 +85,10 @@ class ItemsRelationManager extends RelationManager
                     ->label('Line total')
                     ->money('INR')
                     ->state(fn (BillItem $record): float => (float) $record->line_total)
+                    ->alignEnd(),
+                TextColumn::make('attachments_count')
+                    ->label('Files')
+                    ->state(fn (BillItem $record): int => count($record->attachments ?? []))
                     ->alignEnd(),
                 TextColumn::make('status')
                     ->badge(),

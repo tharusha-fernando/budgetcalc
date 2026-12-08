@@ -5,6 +5,7 @@ namespace App\Filament\Resources\BillItems\Schemas;
 use App\Enums\BillItemCategory;
 use App\Enums\BillItemStatus;
 use App\Enums\RefundedBy;
+use App\Filament\Forms\Components\AttachmentsUpload;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -72,6 +73,8 @@ class BillItemForm
                         Textarea::make('notes')
                             ->rows(2)
                             ->columnSpanFull(),
+                        AttachmentsUpload::make(directory: 'bill-items/attachments')
+                            ->helperText('Receipt photos for this item. On phone: browse → Take Photo or gallery. Multiple OK.'),
                     ]),
             ]);
     }

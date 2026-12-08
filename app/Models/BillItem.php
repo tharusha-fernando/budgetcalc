@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
     'settled_at',
     'refunded_amount',
     'notes',
+    'attachments',
 ])]
 class BillItem extends Model
 {
@@ -38,6 +39,7 @@ class BillItem extends Model
         'quantity' => 1,
         'category' => 'parts',
         'status' => 'active',
+        'attachments' => '[]',
     ];
 
     protected function casts(): array
@@ -50,6 +52,7 @@ class BillItem extends Model
             'refunded_by' => RefundedBy::class,
             'settled_at' => 'date',
             'refunded_amount' => 'decimal:2',
+            'attachments' => 'array',
         ];
     }
 
