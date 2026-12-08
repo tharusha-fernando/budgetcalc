@@ -19,6 +19,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -57,11 +58,12 @@ class ItemsRelationManager extends RelationManager
                     ->required()
                     ->prefix('₹')
                     ->minValue(0),
+                AttachmentsUpload::make(directory: 'bill-items/attachments')
+                    ->label('Receipt photos')
+                    ->helperText('Scroll if needed. On phone: Take Photo or pick from gallery. Multiple OK.'),
                 Textarea::make('notes')
                     ->rows(2)
                     ->columnSpanFull(),
-                AttachmentsUpload::make(directory: 'bill-items/attachments')
-                    ->helperText('Receipt photos for this item. On phone: browse → Take Photo or gallery. Multiple OK.'),
             ]);
     }
 
@@ -109,7 +111,9 @@ class ItemsRelationManager extends RelationManager
             ])
             ->headerActions([
                 CreateAction::make()
-                    ->label('Add item'),
+                    ->label('Add item')
+                    ->slideOver()
+                    ->modalWidth(Width::Large),
             ])
             ->recordActions([
                 Action::make('markReturned')
@@ -170,7 +174,9 @@ class ItemsRelationManager extends RelationManager
                     ->modalDescription('This item will count toward the amount claimed from the restoration guy.')
                     ->modalSubmitActionLabel('Yes, charge guy')
                     ->action(fn (BillItem $record) => $record->restoreActive()),
-                EditAction::make(),
+                EditAction::make()
+                    ->slideOver()
+                    ->modalWidth(Width::Large),
                 DeleteAction::make()
                     ->requiresConfirmation()
                     ->modalHeading('Delete this item?')

@@ -70,11 +70,12 @@ class BillItemForm
                             ->numeric()
                             ->prefix('₹')
                             ->visible(fn ($get): bool => $get('status') === BillItemStatus::Returned->value),
+                        AttachmentsUpload::make(directory: 'bill-items/attachments')
+                            ->label('Receipt photos')
+                            ->helperText('On phone: Take Photo or pick from gallery. Multiple OK.'),
                         Textarea::make('notes')
                             ->rows(2)
                             ->columnSpanFull(),
-                        AttachmentsUpload::make(directory: 'bill-items/attachments')
-                            ->helperText('Receipt photos for this item. On phone: browse → Take Photo or gallery. Multiple OK.'),
                     ]),
             ]);
     }
