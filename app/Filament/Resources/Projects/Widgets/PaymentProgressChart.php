@@ -39,10 +39,13 @@ class PaymentProgressChart extends ChartWidget
             return 'Paid ₹'.number_format($paid, 2).' · set an agreed amount to track remaining';
         }
 
+        $chargeable = $project->chargeableTotal();
         $remaining = $project->stillOwedToRestorationGuy() ?? 0.0;
-        $percent = $agreed > 0 ? min(100, round(($paid / $agreed) * 100)) : 0;
+        $covered = $paid + $chargeable;
+        $percent = $agreed > 0 ? min(100, round(($covered / $agreed) * 100)) : 0;
 
         return 'Paid ₹'.number_format($paid, 2)
+            .' + charge ₹'.number_format($chargeable, 2)
             .' of ₹'.number_format($agreed, 2)
             .' ('.$percent.'%)'
             .' · Still ₹'.number_format($remaining, 2);
@@ -79,23 +82,38 @@ class PaymentProgressChart extends ChartWidget
             ];
         }
 
-        $remaining = round(max(0.0, $agreed - $paid), 2);
-        $overpaid = round(max(0.0, $paid - $agreed), 2);
+        $chargeable = round($project->chargeableTotal(), 2);
+        $remaining = round($project->stillOwedToRestorationGuy() ?? 0.0, 2);
+        $covered = round($paid + $chargeable, 2);
+        $overpaid = round(max(0.0, $covered - $agreed), 2);
         $paidTowardAgreed = round(min($paid, $agreed), 2);
+        $chargeTowardAgreed = round(min($chargeable, max(0.0, $agreed - $paidTowardAgreed)), 2);
 
         if ($overpaid > 0) {
             return [
                 'datasets' => [
                     [
-                        'data' => [$paidTowardAgreed, $overpaid],
-                        'backgroundColor' => ['#10b981', '#8b5cf6'],
+                        'data' => array_values(array_filter([
+                            $paidTowardAgreed > 0 ? $paidTowardAgreed : null,
+                            $chargeTowardAgreed > 0 ? $chargeTowardAgreed : null,
+                            $overpaid,
+                        ], fn (?float $value): bool => $value !== null)),
+                        'backgroundColor' => array_values(array_filter([
+                            $paidTowardAgreed > 0 ? '#10b981' : null,
+                            $chargeTowardAgreed > 0 ? '#0ea5e9' : null,
+                            '#8b5cf6',
+                        ], fn (?string $value): bool => $value !== null)),
                     ],
                 ],
-                'labels' => ['Paid (agreed)', 'Overpaid'],
+                'labels' => array_values(array_filter([
+                    $paidTowardAgreed > 0 ? 'Paid to guy' : null,
+                    $chargeTowardAgreed > 0 ? 'Charge guy' : null,
+                    'Covered more than agreed',
+                ], fn (?string $value): bool => $value !== null)),
             ];
         }
 
-        if ($paidTowardAgreed <= 0 && $remaining <= 0) {
+        if ($paidTowardAgreed <= 0 && $chargeTowardAgreed <= 0 && $remaining <= 0) {
             return [
                 'datasets' => [
                     [
@@ -103,21 +121,30 @@ class PaymentProgressChart extends ChartWidget
                         'backgroundColor' => ['#e5e7eb'],
                     ],
                 ],
-                'labels' => ['No payments yet'],
+                'labels' => ['Nothing settled yet'],
             ];
         }
 
         return [
             'datasets' => [
                 [
-                    'data' => [
-                        $paidTowardAgreed > 0 ? $paidTowardAgreed : 0,
-                        $remaining > 0 ? $remaining : 0,
-                    ],
-                    'backgroundColor' => ['#10b981', '#f59e0b'],
+                    'data' => array_values(array_filter([
+                        $paidTowardAgreed > 0 ? $paidTowardAgreed : null,
+                        $chargeTowardAgreed > 0 ? $chargeTowardAgreed : null,
+                        $remaining > 0 ? $remaining : null,
+                    ], fn (?float $value): bool => $value !== null)),
+                    'backgroundColor' => array_values(array_filter([
+                        $paidTowardAgreed > 0 ? '#10b981' : null,
+                        $chargeTowardAgreed > 0 ? '#0ea5e9' : null,
+                        $remaining > 0 ? '#f59e0b' : null,
+                    ], fn (?string $value): bool => $value !== null)),
                 ],
             ],
-            'labels' => ['Paid to guy', 'Still to pay'],
+            'labels' => array_values(array_filter([
+                $paidTowardAgreed > 0 ? 'Paid to guy' : null,
+                $chargeTowardAgreed > 0 ? 'Charge guy' : null,
+                $remaining > 0 ? 'Still to pay' : null,
+            ], fn (?string $value): bool => $value !== null)),
         ];
     }
 

@@ -54,7 +54,54 @@
                         <div class="mt-1 text-lg font-semibold tabular-nums text-amber-700 dark:text-amber-300 sm:text-2xl">
                             {{ $summary['still_owed_to_guy'] !== null ? '₹'.number_format($summary['still_owed_to_guy'], 2) : '—' }}
                         </div>
+                        <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
+                            After paid + charge guy
+                        </div>
                     </div>
+                </div>
+            </section>
+
+            <section class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-gray-900">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3 dark:border-white/10">
+                    <h2 class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                        Payments to guy
+                    </h2>
+                    @if ($this->projectUrl())
+                        <a
+                            href="{{ $this->projectUrl() }}"
+                            class="text-xs font-medium text-amber-700 underline dark:text-amber-300"
+                        >
+                            Open project payments
+                        </a>
+                    @endif
+                </div>
+
+                <div class="divide-y divide-gray-100 dark:divide-white/5">
+                    @forelse ($this->payments as $payment)
+                        <div wire:key="payment-{{ $payment->id }}" class="flex items-start justify-between gap-3 px-4 py-3">
+                            <div class="min-w-0">
+                                <div class="font-medium text-gray-950 dark:text-white">
+                                    ₹{{ number_format((float) $payment->amount, 2) }}
+                                    <span class="ml-1 text-xs font-normal text-gray-500 dark:text-gray-400">
+                                        · {{ $payment->method?->getLabel() }}
+                                    </span>
+                                </div>
+                                <div class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                                    {{ $payment->paid_on?->format('d M Y') }}
+                                    @if ($payment->notes)
+                                        · {{ $payment->notes }}
+                                    @endif
+                                    @if (count($payment->attachments ?? []) > 0)
+                                        · {{ count($payment->attachments) }} file{{ count($payment->attachments) === 1 ? '' : 's' }}
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                            No payments yet. Use <span class="font-medium text-gray-700 dark:text-gray-200">Pay guy</span> above.
+                        </div>
+                    @endforelse
                 </div>
             </section>
 

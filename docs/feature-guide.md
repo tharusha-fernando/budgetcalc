@@ -40,3 +40,7 @@ On the project **Payments to guy** tab:
 ## Clearance page
 
 Pick a project, then work through items with quick actions and live totals (gross, returned, I pay, chargeable, paid to guy, still owed).
+
+**Still to pay him** = agreed − paid to guy − charge restoration guy (parts/labor still charged to him).
+
+Clearance also lists **Payments to guy** after you tap **Pay guy**, so each payment is visible on that page.

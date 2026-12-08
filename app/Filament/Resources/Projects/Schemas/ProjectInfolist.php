@@ -97,7 +97,8 @@ class ProjectInfolist
                             ->money('INR')
                             ->state(fn (Project $record): ?float => $record->stillOwedToRestorationGuy())
                             ->placeholder('Set agreed amount')
-                            ->color(fn (Project $record): string => ($record->stillOwedToRestorationGuy() ?? 0) > 0 ? 'warning' : 'success'),
+                            ->color(fn (Project $record): string => ($record->stillOwedToRestorationGuy() ?? 0) > 0 ? 'warning' : 'success')
+                            ->helperText('Agreed − paid to guy − charge restoration guy.'),
                     ]),
                 Section::make('Expense summary')
                     ->columns(5)

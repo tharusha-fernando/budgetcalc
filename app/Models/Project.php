@@ -124,12 +124,21 @@ class Project extends Model
         return (float) $this->restorationPayments()->sum('amount');
     }
 
+    /**
+     * What is left to pay the guy after cash already paid to him
+     * and parts/labor already charged to him.
+     */
     public function stillOwedToRestorationGuy(): ?float
     {
         if ($this->agreed_amount === null) {
             return null;
         }
 
-        return max(0.0, (float) $this->agreed_amount - $this->paidToRestorationGuyTotal());
+        return max(
+            0.0,
+            (float) $this->agreed_amount
+                - $this->paidToRestorationGuyTotal()
+                - $this->chargeableTotal(),
+        );
     }
 }

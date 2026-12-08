@@ -6,8 +6,10 @@ use App\Enums\BillItemCategory;
 use App\Enums\BillItemStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\RefundedBy;
+use App\Filament\Forms\Components\AttachmentsUpload;
 use App\Filament\Forms\Components\BillAttachmentsUpload;
 use App\Filament\Resources\Bills\BillResource;
+use App\Filament\Resources\Projects\ProjectResource;
 use App\Models\Bill;
 use App\Models\BillItem;
 use App\Models\Project;
@@ -103,13 +105,15 @@ class ExpenseReport extends Page
                         ->default(now()),
                     Textarea::make('notes')
                         ->rows(2),
+                    AttachmentsUpload::make(directory: 'payments/attachments')
+                        ->helperText('Payment proof. On phone: Take Photo or gallery. Multiple OK.'),
                 ])
                 ->mutateFormDataUsing(function (array $data): array {
                     $data['project_id'] = $this->project_id;
 
                     return $data;
                 })
-                ->successNotificationTitle('Payment recorded'),
+                ->successNotificationTitle('Payment recorded — see Payments to guy below'),
         ];
     }
 
@@ -208,6 +212,31 @@ class ExpenseReport extends Page
             ->where('project_id', $this->project_id)
             ->orderBy('bill_date')
             ->get();
+    }
+
+    /**
+     * @return Collection<int, RestorationPayment>
+     */
+    public function getPaymentsProperty(): Collection
+    {
+        if (! $this->project_id) {
+            return collect();
+        }
+
+        return RestorationPayment::query()
+            ->where('project_id', $this->project_id)
+            ->orderByDesc('paid_on')
+            ->orderByDesc('id')
+            ->get();
+    }
+
+    public function projectUrl(): ?string
+    {
+        if (! $this->project_id) {
+            return null;
+        }
+
+        return ProjectResource::getUrl('view', ['record' => $this->project_id]);
     }
 
     /**

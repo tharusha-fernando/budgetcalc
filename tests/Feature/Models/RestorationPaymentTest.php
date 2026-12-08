@@ -1,8 +1,11 @@
 <?php
 
+use App\Enums\BillItemStatus;
 use App\Enums\PaymentMethod;
 use App\Filament\Resources\Projects\Pages\ViewProject;
 use App\Filament\Resources\Projects\RelationManagers\RestorationPaymentsRelationManager;
+use App\Models\Bill;
+use App\Models\BillItem;
 use App\Models\Project;
 use App\Models\RestorationPayment;
 use App\Models\User;
@@ -29,6 +32,31 @@ it('tracks direct payments against the agreed restoration amount', function () {
 
     expect($project->paidToRestorationGuyTotal())->toBe(35000.0)
         ->and($project->stillOwedToRestorationGuy())->toBe(15000.0);
+});
+
+it('deducts charge restoration guy amount from still to pay him', function () {
+    $project = Project::factory()->create([
+        'agreed_amount' => 2400000,
+    ]);
+
+    RestorationPayment::factory()->create([
+        'project_id' => $project->id,
+        'amount' => 560000,
+        'method' => PaymentMethod::Cash,
+    ]);
+
+    BillItem::factory()->create([
+        'bill_id' => Bill::factory()->create([
+            'project_id' => $project->id,
+        ])->id,
+        'quantity' => 1,
+        'unit_price' => 154560,
+        'status' => BillItemStatus::Active,
+    ]);
+
+    expect($project->paidToRestorationGuyTotal())->toBe(560000.0)
+        ->and($project->chargeableTotal())->toBe(154560.0)
+        ->and($project->stillOwedToRestorationGuy())->toBe(1685440.0);
 });
 
 it('records a cash payment from the project payments tab', function () {
