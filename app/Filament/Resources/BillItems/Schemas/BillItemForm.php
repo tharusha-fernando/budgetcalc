@@ -72,7 +72,7 @@ class BillItemForm
                             ->visible(fn ($get): bool => $get('status') === BillItemStatus::Returned->value),
                         AttachmentsUpload::make(directory: 'bill-items/attachments')
                             ->label('Receipt photos')
-                            ->helperText('On phone: Take Photo or pick from gallery. Multiple OK.'),
+                            ->helperText('Tap the pencil on a photo to crop it. On phone: Take Photo or pick from gallery. Multiple OK.'),
                         Textarea::make('notes')
                             ->rows(2)
                             ->columnSpanFull(),

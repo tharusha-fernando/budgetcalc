@@ -104,7 +104,7 @@ class ExpenseReport extends Page
                     Textarea::make('notes')
                         ->rows(2),
                     AttachmentsUpload::make(directory: 'payments/attachments')
-                        ->helperText('Payment proof. On phone: Take Photo or gallery. Multiple OK.'),
+                        ->helperText('Payment proof. Tap the pencil on a photo to crop it. On phone: Take Photo or gallery. Multiple OK.'),
                 ])
                 ->mutateFormDataUsing(function (array $data): array {
                     $data['project_id'] = $this->project_id;

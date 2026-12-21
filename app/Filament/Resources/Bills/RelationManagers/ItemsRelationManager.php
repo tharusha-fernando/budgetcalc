@@ -60,7 +60,7 @@ class ItemsRelationManager extends RelationManager
                     ->minValue(0),
                 AttachmentsUpload::make(directory: 'bill-items/attachments')
                     ->label('Receipt photos')
-                    ->helperText('Scroll if needed. On phone: Take Photo or pick from gallery. Multiple OK.'),
+                    ->helperText('Scroll if needed. Tap the pencil on a photo to crop it. On phone: Take Photo or pick from gallery. Multiple OK.'),
                 Textarea::make('notes')
                     ->rows(2)
                     ->columnSpanFull(),

@@ -68,7 +68,7 @@ class RestorationPaymentsRelationManager extends RelationManager
                     ->rows(2)
                     ->columnSpanFull(),
                 AttachmentsUpload::make(directory: 'payments/attachments')
-                    ->helperText('Payment proof photos or PDFs. On your phone, tap browse → Take Photo (or gallery). Multiple files OK.'),
+                    ->helperText('Payment proof photos or PDFs. Tap the pencil on a photo to crop it. On your phone, tap browse → Take Photo (or gallery). Multiple files OK.'),
             ]);
     }
 
