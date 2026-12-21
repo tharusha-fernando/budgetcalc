@@ -38,33 +38,39 @@ class ProjectInfolist
                             ->columnSpanFull(),
                     ]),
                 Section::make('Cash plan')
-                    ->columns(7)
+                    ->columns(4)
                     ->schema([
+                        TextEntry::make('paid_to_guy_in_plan')
+                            ->label('Paid to guy')
+                            ->money('INR')
+                            ->state(fn (Project $record): float => $record->paidToRestorationGuyTotal()),
+                        TextEntry::make('claimed_parts_labor')
+                            ->label('Parts / labour claimed')
+                            ->money('INR')
+                            ->state(fn (Project $record): float => $record->claimedPartsLaborTotal())
+                            ->helperText('Not returned, and not marked I pay.'),
                         TextEntry::make('cash_on_hand')
                             ->label('Cash on hand')
                             ->money('INR')
                             ->placeholder('—'),
                         TextEntry::make('cash_to_load')
-                            ->label('Cash I will load')
+                            ->label('Loan / will load')
                             ->money('INR')
-                            ->placeholder('—')
-                            ->helperText('Loan / cash you will add.'),
-                        TextEntry::make('spent_by_me')
-                            ->label('I already spent')
+                            ->placeholder('—'),
+                        TextEntry::make('agreed_in_plan')
+                            ->label('Total agreed')
                             ->money('INR')
-                            ->state(fn (Project $record): float => $record->spentByMeTotal())
-                            ->helperText('Parts / labor paid by me that are not returned.'),
-                        TextEntry::make('paid_to_guy_in_plan')
-                            ->label('Paid to guy')
-                            ->money('INR')
-                            ->state(fn (Project $record): float => $record->paidToRestorationGuyTotal()),
+                            ->state(fn (Project $record): ?float => $record->agreed_amount !== null
+                                ? (float) $record->agreed_amount
+                                : null)
+                            ->placeholder('—'),
                         TextEntry::make('budget_covered')
                             ->label('Total covered')
                             ->money('INR')
                             ->state(fn (Project $record): float => $record->budgetCoveredTotal())
-                            ->helperText('Paid guy + spent parts + on hand + loan.'),
+                            ->helperText('Paid guy + claimed parts/labour + on hand + loan.'),
                         TextEntry::make('cash_still_needed')
-                            ->label('Need to save')
+                            ->label('Short')
                             ->money('INR')
                             ->state(fn (Project $record): ?float => $record->cashStillNeeded())
                             ->placeholder('Set agreed amount')
@@ -77,10 +83,11 @@ class ProjectInfolist
                             ->money('INR')
                             ->state(fn (Project $record): ?float => $record->cashSurplus())
                             ->placeholder('Set agreed amount')
-                            ->visible(fn (Project $record): bool => ($record->cashSurplus() ?? 0) > 0)
+                            ->visible(fn (Project $record): bool => $record->agreed_amount !== null
+                                && ($record->cashStillNeeded() ?? 0) <= 0)
                             ->color('success')
                             ->weight('bold')
-                            ->helperText('Total covered is more than agreed.'),
+                            ->helperText('Total covered − agreed.'),
                     ]),
                 Section::make('Payments to restoration guy')
                     ->columns(3)

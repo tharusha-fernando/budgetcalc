@@ -156,21 +156,30 @@ class Project extends Model
     }
 
     /**
-     * Cash already spent on purchases that has not come back (charge guy + I pay).
+     * Parts / labor still claimed from the guy:
+     * not returned, and not marked as "I pay" (decided to pay myself).
+     */
+    public function claimedPartsLaborTotal(): float
+    {
+        return $this->chargeableTotal();
+    }
+
+    /**
+     * @deprecated Use claimedPartsLaborTotal(); kept for existing call sites.
      */
     public function spentByMeTotal(): float
     {
-        return $this->chargeableTotal() + $this->waivedTotal();
+        return $this->claimedPartsLaborTotal();
     }
 
     /**
      * Everything already counting toward the agreed budget:
-     * paid to guy + parts/labor spent + cash on hand + loan / cash to load.
+     * paid to guy + claimed parts/labor + cash on hand + loan / cash to load.
      */
     public function budgetCoveredTotal(): float
     {
         return $this->paidToRestorationGuyTotal()
-            + $this->spentByMeTotal()
+            + $this->claimedPartsLaborTotal()
             + $this->availableCash();
     }
 

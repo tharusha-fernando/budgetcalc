@@ -50,7 +50,7 @@ class ProjectsTable
                     ->placeholder('—')
                     ->description(fn (Project $record): ?string => match (true) {
                         $record->cashStillNeeded() === null => null,
-                        ($record->cashStillNeeded() ?? 0) > 0 => 'Need to save',
+                        ($record->cashStillNeeded() ?? 0) > 0 => 'Short',
                         default => 'Surplus',
                     })
                     ->color(fn (Project $record): string => ($record->cashStillNeeded() ?? 0) > 0 ? 'danger' : 'success')

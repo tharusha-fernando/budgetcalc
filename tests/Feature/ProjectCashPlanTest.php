@@ -48,11 +48,56 @@ it('counts paid to guy, parts spend, cash on hand, and loan toward the agreed bu
     ]);
 
     expect($project->paidToRestorationGuyTotal())->toBe(560000.0)
-        ->and($project->spentByMeTotal())->toBe(160160.0)
+        ->and($project->claimedPartsLaborTotal())->toBe(160160.0)
         ->and($project->availableCash())->toBe(1900000.0)
         ->and($project->budgetCoveredTotal())->toBe(2620160.0)
         ->and($project->cashStillNeeded())->toBe(0.0)
         ->and($project->cashSurplus())->toBe(220160.0);
+});
+
+it('leaves i-pay and returned items out of the covered total', function () {
+    $project = Project::factory()->create([
+        'agreed_amount' => 100000,
+        'cash_on_hand' => 10000,
+        'cash_to_load' => 5000,
+    ]);
+
+    RestorationPayment::factory()->create([
+        'project_id' => $project->id,
+        'amount' => 20000,
+        'method' => PaymentMethod::Cash,
+    ]);
+
+    $bill = Bill::factory()->create([
+        'project_id' => $project->id,
+    ]);
+
+    BillItem::factory()->create([
+        'bill_id' => $bill->id,
+        'quantity' => 1,
+        'unit_price' => 8000,
+        'status' => BillItemStatus::Active,
+    ]);
+
+    BillItem::factory()->create([
+        'bill_id' => $bill->id,
+        'quantity' => 1,
+        'unit_price' => 3000,
+        'status' => BillItemStatus::Waived,
+    ]);
+
+    BillItem::factory()->create([
+        'bill_id' => $bill->id,
+        'quantity' => 1,
+        'unit_price' => 4000,
+        'status' => BillItemStatus::Returned,
+    ]);
+
+    expect($project->claimedPartsLaborTotal())->toBe(8000.0)
+        ->and($project->waivedTotal())->toBe(3000.0)
+        ->and($project->returnedTotal())->toBe(4000.0)
+        ->and($project->budgetCoveredTotal())->toBe(43000.0)
+        ->and($project->cashStillNeeded())->toBe(57000.0);
 });
 
 it('reports surplus when covered total exceeds the agreed amount', function () {
@@ -91,9 +136,12 @@ it('shows the cash plan and spent total on the project view page', function () {
         ->assertOk()
         ->assertSee('Cash plan')
         ->assertSee('Cash on hand')
-        ->assertSee('I already spent')
+        ->assertSee('Parts / labour claimed')
         ->assertSee('Total covered')
-        ->assertSee('Need to save')
+        ->assertSee('Short')
+        ->assertSee('Total agreed')
+        ->assertSee('Paid to guy')
+        ->assertSee('Loan / will load')
         ->assertSee('5,000.00')
         ->assertSee('10,000.00')
         ->assertSee('Payment progress');
