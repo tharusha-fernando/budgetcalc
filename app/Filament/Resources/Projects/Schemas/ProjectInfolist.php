@@ -40,23 +40,6 @@ class ProjectInfolist
                 Section::make('Cash plan')
                     ->columns(4)
                     ->schema([
-                        TextEntry::make('paid_to_guy_in_plan')
-                            ->label('Paid to guy')
-                            ->money('INR')
-                            ->state(fn (Project $record): float => $record->paidToRestorationGuyTotal()),
-                        TextEntry::make('claimed_parts_labor')
-                            ->label('Parts / labour claimed')
-                            ->money('INR')
-                            ->state(fn (Project $record): float => $record->claimedPartsLaborTotal())
-                            ->helperText('Not returned, and not marked I pay.'),
-                        TextEntry::make('cash_on_hand')
-                            ->label('Cash on hand')
-                            ->money('INR')
-                            ->placeholder('—'),
-                        TextEntry::make('cash_to_load')
-                            ->label('Loan / will load')
-                            ->money('INR')
-                            ->placeholder('—'),
                         TextEntry::make('agreed_in_plan')
                             ->label('Total agreed')
                             ->money('INR')
@@ -64,11 +47,35 @@ class ProjectInfolist
                                 ? (float) $record->agreed_amount
                                 : null)
                             ->placeholder('—'),
-                        TextEntry::make('budget_covered')
-                            ->label('Total covered')
+                        TextEntry::make('already_paid')
+                            ->label('Already paid')
                             ->money('INR')
-                            ->state(fn (Project $record): float => $record->budgetCoveredTotal())
-                            ->helperText('Paid guy + claimed parts/labour + on hand + loan.'),
+                            ->state(fn (Project $record): float => $record->alreadyPaidTotal())
+                            ->helperText(fn (Project $record): string => 'Paid guy ₹'.number_format($record->paidToRestorationGuyTotal(), 2)
+                                .' + parts/labour ₹'.number_format($record->claimedPartsLaborTotal(), 2)
+                                .'. Returned and I pay items are not counted.'),
+                        TextEntry::make('have_to_pay')
+                            ->label('Have to pay')
+                            ->money('INR')
+                            ->state(fn (Project $record): ?float => $record->haveToPayTotal())
+                            ->placeholder('Set agreed amount')
+                            ->color(fn (Project $record): string => ($record->haveToPayTotal() ?? 0) > 0 ? 'warning' : 'success')
+                            ->weight('bold')
+                            ->helperText('Agreed − already paid. A return puts that amount back here.'),
+                        TextEntry::make('i_pay_in_plan')
+                            ->label('I pay')
+                            ->money('INR')
+                            ->state(fn (Project $record): float => $record->waivedTotal())
+                            ->helperText('Parts / labour you decided to pay yourself. Not part of the agreed total.'),
+                        TextEntry::make('cash_on_hand')
+                            ->label('In hand')
+                            ->money('INR')
+                            ->placeholder('—'),
+                        TextEntry::make('cash_to_load')
+                            ->label('Loan')
+                            ->money('INR')
+                            ->placeholder('—')
+                            ->helperText('Cash you will loan / load.'),
                         TextEntry::make('cash_still_needed')
                             ->label('Short')
                             ->money('INR')
@@ -77,7 +84,7 @@ class ProjectInfolist
                             ->visible(fn (Project $record): bool => ($record->cashStillNeeded() ?? 0) > 0)
                             ->color('danger')
                             ->weight('bold')
-                            ->helperText('Agreed − total covered.'),
+                            ->helperText('Have to pay − in hand − loan.'),
                         TextEntry::make('cash_surplus')
                             ->label('Surplus')
                             ->money('INR')
@@ -87,7 +94,7 @@ class ProjectInfolist
                                 && ($record->cashStillNeeded() ?? 0) <= 0)
                             ->color('success')
                             ->weight('bold')
-                            ->helperText('Total covered − agreed.'),
+                            ->helperText('Already paid + in hand + loan − agreed.'),
                     ]),
                 Section::make('Payments to restoration guy')
                     ->columns(3)
@@ -109,7 +116,7 @@ class ProjectInfolist
                             ->state(fn (Project $record): ?float => $record->stillOwedToRestorationGuy())
                             ->placeholder('Set agreed amount')
                             ->color(fn (Project $record): string => ($record->stillOwedToRestorationGuy() ?? 0) > 0 ? 'warning' : 'success')
-                            ->helperText('Agreed − paid to guy − charge restoration guy.'),
+                            ->helperText('Same as Have to pay: agreed − already paid.'),
                     ]),
                 Section::make('Expense summary')
                     ->columns(5)

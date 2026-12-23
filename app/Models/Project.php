@@ -173,14 +173,35 @@ class Project extends Model
     }
 
     /**
+     * Already paid toward the agreed total:
+     * advances/payments to the guy + parts/labor bought and not returned.
+     * Items marked I pay stay out, because those are personal spend.
+     */
+    public function alreadyPaidTotal(): float
+    {
+        return $this->paidToRestorationGuyTotal() + $this->claimedPartsLaborTotal();
+    }
+
+    /**
+     * Remaining of the agreed total after already paid.
+     * Returned parts/labor increase this again, because that cash came back.
+     */
+    public function haveToPayTotal(): ?float
+    {
+        if ($this->agreed_amount === null) {
+            return null;
+        }
+
+        return max(0.0, (float) $this->agreed_amount - $this->alreadyPaidTotal());
+    }
+
+    /**
      * Everything already counting toward the agreed budget:
-     * paid to guy + claimed parts/labor + cash on hand + loan / cash to load.
+     * already paid + cash on hand + loan / cash to load.
      */
     public function budgetCoveredTotal(): float
     {
-        return $this->paidToRestorationGuyTotal()
-            + $this->claimedPartsLaborTotal()
-            + $this->availableCash();
+        return $this->alreadyPaidTotal() + $this->availableCash();
     }
 
     /**
@@ -219,11 +240,6 @@ class Project extends Model
             return null;
         }
 
-        return max(
-            0.0,
-            (float) $this->agreed_amount
-                - $this->paidToRestorationGuyTotal()
-                - $this->chargeableTotal(),
-        );
+        return $this->haveToPayTotal();
     }
 }

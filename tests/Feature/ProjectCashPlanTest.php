@@ -49,6 +49,8 @@ it('counts paid to guy, parts spend, cash on hand, and loan toward the agreed bu
 
     expect($project->paidToRestorationGuyTotal())->toBe(560000.0)
         ->and($project->claimedPartsLaborTotal())->toBe(160160.0)
+        ->and($project->alreadyPaidTotal())->toBe(720160.0)
+        ->and($project->haveToPayTotal())->toBe(1679840.0)
         ->and($project->availableCash())->toBe(1900000.0)
         ->and($project->budgetCoveredTotal())->toBe(2620160.0)
         ->and($project->cashStillNeeded())->toBe(0.0)
@@ -94,6 +96,8 @@ it('leaves i-pay and returned items out of the covered total', function () {
     ]);
 
     expect($project->claimedPartsLaborTotal())->toBe(8000.0)
+        ->and($project->alreadyPaidTotal())->toBe(28000.0)
+        ->and($project->haveToPayTotal())->toBe(72000.0)
         ->and($project->waivedTotal())->toBe(3000.0)
         ->and($project->returnedTotal())->toBe(4000.0)
         ->and($project->budgetCoveredTotal())->toBe(43000.0)
@@ -135,14 +139,15 @@ it('shows the cash plan and spent total on the project view page', function () {
         ->get('/admin/projects/'.$project->id)
         ->assertOk()
         ->assertSee('Cash plan')
-        ->assertSee('Cash on hand')
-        ->assertSee('Parts / labour claimed')
-        ->assertSee('Total covered')
+        ->assertSee('Already paid')
+        ->assertSee('Have to pay')
+        ->assertSee('I pay')
+        ->assertSee('In hand')
+        ->assertSee('Loan')
         ->assertSee('Short')
         ->assertSee('Total agreed')
-        ->assertSee('Paid to guy')
-        ->assertSee('Loan / will load')
         ->assertSee('5,000.00')
+        ->assertSee('30,000.00')
         ->assertSee('10,000.00')
         ->assertSee('Payment progress');
 });
@@ -174,9 +179,10 @@ it('shows surplus in green on the project view when covered exceeds agreed', fun
     $this->actingAs($user)
         ->get('/admin/projects/'.$project->id)
         ->assertOk()
+        ->assertSee('Already paid')
+        ->assertSee('Have to pay')
         ->assertSee('Surplus')
         ->assertSee('220,160.00')
-        ->assertSee('Total covered')
         ->assertDontSee('Need to save');
 });
 
