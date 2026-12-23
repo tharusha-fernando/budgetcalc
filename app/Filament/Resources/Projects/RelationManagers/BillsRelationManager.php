@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Projects\RelationManagers;
 use App\Filament\Forms\Components\BillAttachmentsUpload;
 use App\Filament\Forms\Components\BillStatedTotalInput;
 use App\Filament\Resources\Bills\BillResource;
+use App\Filament\Tables\TableSummaries;
 use App\Models\Bill;
 use App\Models\Project;
 use Filament\Actions\BulkActionGroup;
@@ -90,14 +91,17 @@ class BillsRelationManager extends RelationManager
                     ->icon(fn (Bill $record): ?Heroicon => $record->hasStatedTotalMismatch()
                         ? Heroicon::ExclamationTriangle
                         : null)
-                    ->iconColor('danger'),
+                    ->iconColor('danger')
+                    ->summarize(TableSummaries::billTotals()),
                 TextColumn::make('items_count')
                     ->counts('items')
-                    ->label('Items'),
+                    ->label('Items')
+                    ->summarize(TableSummaries::billCounts()),
                 TextColumn::make('attachments_count')
                     ->label('Files')
                     ->state(fn (Bill $record): int => count($record->attachments ?? []))
-                    ->alignEnd(),
+                    ->alignEnd()
+                    ->summarize(TableSummaries::missingFiles('project_bills_missing_files')),
                 TextColumn::make('chargeable_total')
                     ->label('Chargeable')
                     ->money('INR')

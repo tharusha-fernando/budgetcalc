@@ -6,6 +6,7 @@ use App\Enums\BillItemCategory;
 use App\Enums\BillItemStatus;
 use App\Enums\RefundedBy;
 use App\Filament\Forms\Components\AttachmentsUpload;
+use App\Filament\Tables\TableSummaries;
 use App\Models\BillItem;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -87,13 +88,16 @@ class ItemsRelationManager extends RelationManager
                     ->label('Line total')
                     ->money('INR')
                     ->state(fn (BillItem $record): float => (float) $record->line_total)
-                    ->alignEnd(),
+                    ->alignEnd()
+                    ->summarize(TableSummaries::billItemLineTotals()),
                 TextColumn::make('attachments_count')
                     ->label('Files')
                     ->state(fn (BillItem $record): int => count($record->attachments ?? []))
-                    ->alignEnd(),
+                    ->alignEnd()
+                    ->summarize(TableSummaries::missingFiles('bill_item_missing_files')),
                 TextColumn::make('status')
-                    ->badge(),
+                    ->badge()
+                    ->summarize(TableSummaries::billItemCounts()),
                 TextColumn::make('refunded_by')
                     ->label('Refunded by')
                     ->badge()

@@ -7,6 +7,7 @@ use App\Enums\BillItemStatus;
 use App\Enums\RefundedBy;
 use App\Filament\Forms\Components\AttachmentsUpload;
 use App\Filament\Resources\Bills\BillResource;
+use App\Filament\Tables\TableSummaries;
 use App\Models\Bill;
 use App\Models\BillItem;
 use App\Models\Project;
@@ -23,13 +24,11 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
-use Filament\Tables\Columns\Summarizers\Summarizer;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Query\Builder as QueryBuilder;
 
 class BillItemsRelationManager extends RelationManager
 {
@@ -122,20 +121,10 @@ class BillItemsRelationManager extends RelationManager
                     ->money('INR')
                     ->state(fn (BillItem $record): float => (float) $record->line_total)
                     ->alignEnd()
-                    ->summarize(
-                        Summarizer::make()
-                            ->label('Total')
-                            ->using(function (QueryBuilder $query): string {
-                                $total = (float) (clone $query)
-                                    ->reorder()
-                                    ->selectRaw('COALESCE(SUM(quantity * unit_price), 0) as aggregate')
-                                    ->value('aggregate');
-
-                                return '₹'.number_format($total, 2);
-                            }),
-                    ),
+                    ->summarize(TableSummaries::billItemLineTotals()),
                 TextColumn::make('status')
-                    ->badge(),
+                    ->badge()
+                    ->summarize(TableSummaries::billItemCounts()),
                 TextColumn::make('refunded_by')
                     ->label('Refunded by')
                     ->badge()
@@ -145,7 +134,8 @@ class BillItemsRelationManager extends RelationManager
                     ->label('Files')
                     ->state(fn (BillItem $record): int => count($record->attachments ?? []))
                     ->alignEnd()
-                    ->toggleable(),
+                    ->toggleable()
+                    ->summarize(TableSummaries::missingFiles('item_missing_files')),
             ])
             ->defaultSort('id', 'desc')
             ->filters([

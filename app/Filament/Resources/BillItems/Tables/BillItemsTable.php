@@ -5,6 +5,7 @@ namespace App\Filament\Resources\BillItems\Tables;
 use App\Enums\BillItemCategory;
 use App\Enums\BillItemStatus;
 use App\Enums\RefundedBy;
+use App\Filament\Tables\TableSummaries;
 use App\Models\BillItem;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -38,9 +39,16 @@ class BillItemsTable
                 TextColumn::make('line_total')
                     ->label('Line total')
                     ->money('INR')
-                    ->state(fn (BillItem $record): float => (float) $record->line_total),
+                    ->state(fn (BillItem $record): float => (float) $record->line_total)
+                    ->summarize(TableSummaries::billItemLineTotals()),
                 TextColumn::make('status')
-                    ->badge(),
+                    ->badge()
+                    ->summarize(TableSummaries::billItemCounts()),
+                TextColumn::make('attachments_count')
+                    ->label('Files')
+                    ->state(fn (BillItem $record): int => count($record->attachments ?? []))
+                    ->alignEnd()
+                    ->summarize(TableSummaries::missingFiles('all_items_missing_files')),
                 TextColumn::make('refunded_by')
                     ->label('Refunded by')
                     ->badge()

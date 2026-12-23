@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Projects\Tables;
 
+use App\Filament\Tables\TableSummaries;
 use App\Models\Project;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -34,7 +35,8 @@ class ProjectsTable
                     ->placeholder('—'),
                 TextColumn::make('agreed_amount')
                     ->money('INR')
-                    ->placeholder('—'),
+                    ->placeholder('—')
+                    ->summarize(TableSummaries::projectTotals()),
                 TextColumn::make('cash_plan')
                     ->label('Cash plan')
                     ->money('INR')

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Bills\Tables;
 
+use App\Filament\Tables\TableSummaries;
 use App\Models\Bill;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -45,14 +46,17 @@ class BillsTable
                     ->icon(fn (Bill $record): ?Heroicon => $record->hasStatedTotalMismatch()
                         ? Heroicon::ExclamationTriangle
                         : null)
-                    ->iconColor('danger'),
+                    ->iconColor('danger')
+                    ->summarize(TableSummaries::billTotals()),
                 TextColumn::make('items_count')
                     ->counts('items')
-                    ->label('Items'),
+                    ->label('Items')
+                    ->summarize(TableSummaries::billCounts()),
                 TextColumn::make('attachments_count')
                     ->label('Files')
                     ->state(fn (Bill $record): int => count($record->attachments ?? []))
-                    ->alignEnd(),
+                    ->alignEnd()
+                    ->summarize(TableSummaries::missingFiles('bills_table_missing_files')),
                 TextColumn::make('chargeable_total')
                     ->label('Chargeable')
                     ->money('INR')

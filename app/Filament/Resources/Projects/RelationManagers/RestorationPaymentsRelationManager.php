@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Projects\RelationManagers;
 
 use App\Enums\PaymentMethod;
 use App\Filament\Forms\Components\AttachmentsUpload;
+use App\Filament\Tables\TableSummaries;
 use App\Models\Project;
 use App\Models\RestorationPayment;
 use Filament\Actions\BulkActionGroup;
@@ -17,7 +18,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -84,13 +84,10 @@ class RestorationPaymentsRelationManager extends RelationManager
                 TextColumn::make('amount')
                     ->money('INR')
                     ->sortable()
-                    ->summarize(
-                        Sum::make()
-                            ->money('INR')
-                            ->label('Total paid'),
-                    ),
+                    ->summarize(TableSummaries::paymentTotals()),
                 TextColumn::make('method')
-                    ->badge(),
+                    ->badge()
+                    ->summarize(TableSummaries::paymentCount()),
                 TextColumn::make('notes')
                     ->placeholder('—')
                     ->wrap()
@@ -98,7 +95,8 @@ class RestorationPaymentsRelationManager extends RelationManager
                 TextColumn::make('attachments_count')
                     ->label('Files')
                     ->state(fn (RestorationPayment $record): int => count($record->attachments ?? []))
-                    ->alignEnd(),
+                    ->alignEnd()
+                    ->summarize(TableSummaries::missingFiles('payment_missing_files')),
             ])
             ->defaultSort('paid_on', 'desc')
             ->filters([
